@@ -1,0 +1,11 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Monochrome Shardy speech bubble with negative four-point star for notification status bar -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M12,2C6.48,2 2,6.03 2,11c0,2.39 1.05,4.55 2.75,6.14L3.5,21.5l4.66,-1.55C9.35,20.31 10.65,20.5 12,20.5c5.52,0 10,-4.03 10,-9.5S17.52,2 12,2zM12,6.6l1.35,3.05L16.4,11l-3.05,1.35L12,15.4l-1.35,-3.05L7.6,11l3.05,-1.35L12,6.6z" />
+</vector>
