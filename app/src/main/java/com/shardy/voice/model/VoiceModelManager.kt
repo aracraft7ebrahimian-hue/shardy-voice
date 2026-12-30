@@ -59,8 +59,8 @@ class VoiceModelManager(private val context: Context) {
 
     val faPack = VoiceModelPack(
         id = "fa_asr",
-        titleFa = "مدل تبدیل صدای فارسی (TinyASR)",
-        subtitleFa = "تبدیل آفلاین صدای فارسی با نقطه‌گذاری • حدود ۳۴٫۲ مگابایت",
+        titleFa = "مدل صدای فارسی شاردی",
+        subtitleFa = "تبدیل آفلاین گفتار فارسی با نقطه‌گذاری • ۳۴٫۲ مگابایت",
         url = VoiceConfig.ASR_FA_URL,
         finalFileName = "fa.tzf",
         expectedCompressedBytes = VoiceConfig.ASR_FA_COMPRESSED_BYTES,
@@ -69,8 +69,8 @@ class VoiceModelManager(private val context: Context) {
 
     val vadPack = VoiceModelPack(
         id = "silero_vad",
-        titleFa = "تشخیص هوشمند گفتار (Silero VAD)",
-        subtitleFa = "جداسازی صدای انسان از سکوت و نویز • حدود ۱٫۸ مگابایت",
+        titleFa = "تشخیص گفتار شاردی",
+        subtitleFa = "جداسازی صدای انسان از سکوت و نویز • ۱٫۸ مگابایت",
         url = VoiceConfig.VAD_URL,
         finalFileName = "silero_vad.onnx",
         expectedCompressedBytes = VoiceConfig.VAD_COMPRESSED_BYTES,
@@ -79,8 +79,8 @@ class VoiceModelManager(private val context: Context) {
 
     val enPack = VoiceModelPack(
         id = "en_asr",
-        titleFa = "مدل تبدیل صدای انگلیسی (اختیاری)",
-        subtitleFa = "تبدیل آفلاین صدای انگلیسی • حدود ۳۰٫۷ مگابایت",
+        titleFa = "مدل صدای انگلیسی شاردی",
+        subtitleFa = "تبدیل آفلاین گفتار انگلیسی (اختیاری) • ۳۰٫۷ مگابایت",
         url = VoiceConfig.ASR_EN_URL,
         finalFileName = "en.tzf",
         expectedCompressedBytes = VoiceConfig.ASR_EN_COMPRESSED_BYTES,

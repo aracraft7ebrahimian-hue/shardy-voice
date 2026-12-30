@@ -88,7 +88,7 @@ fun AboutScreen() {
                         Text("تعهد شفاف حریم خصوصی", style = MaterialTheme.typography.titleMedium)
                     }
                     Text(
-                        "در «صدای شاردی» هیچ صدایی، هیچ متنی و هیچ آمار استفاده‌ای از گوشی شما بیرون نمی‌رود. تمام تبدیل صدا به متن روی پردازنده خود گوشی انجام می‌شود و برنامه در حالت هواپیما کامل کار می‌کند. تنها ارتباط اینترنتی، دانلود اولیه و اختیاری فایل‌های مدل از منبع رسمی Hugging Face با اطلاع قبلی شماست.",
+                        "در «صدای شاردی» هیچ صدایی، هیچ متنی و هیچ آمار استفاده‌ای از گوشی شما بیرون نمی‌رود. تمام تبدیل صدا به متن روی پردازنده خود گوشی انجام می‌شود و برنامه در حالت هواپیما کامل کار می‌کند. تنها ارتباط اینترنتی، دانلود اولیه و اختیاری بسته صوتی شاردی با اطلاع قبلی شماست.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = TextSecondary
                     )
@@ -112,7 +112,7 @@ fun AboutScreen() {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Outlined.Gavel, contentDescription = null, tint = BrandViolet, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("موتور گفتار: TinyASR (Apache 2.0) + Silero VAD (MIT)", style = MaterialTheme.typography.labelSmall, color = BrandCyan)
+                        Text("موتور آفلاین صدای شاردی • لایسنس Apache 2.0", style = MaterialTheme.typography.labelSmall, color = BrandCyan)
                     }
                     OutlinedButton(
                         onClick = {

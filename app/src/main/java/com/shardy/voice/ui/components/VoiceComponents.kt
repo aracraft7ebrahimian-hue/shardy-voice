@@ -1,5 +1,6 @@
 package com.shardy.voice.ui.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -15,6 +16,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -25,8 +29,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shardy.voice.core.PersianFormat
 import com.shardy.voice.model.PackStatus
@@ -35,6 +41,7 @@ import com.shardy.voice.ui.theme.BrandCyan
 import com.shardy.voice.ui.theme.BrandGradient
 import com.shardy.voice.ui.theme.BrandTurquoise
 import com.shardy.voice.ui.theme.NavyBorder
+import com.shardy.voice.ui.theme.NavyElevated
 import com.shardy.voice.ui.theme.NavySurface
 import com.shardy.voice.ui.theme.StatusError
 import com.shardy.voice.ui.theme.StatusSuccess
@@ -65,6 +72,9 @@ fun VoiceCard(
     }
 }
 
+/**
+ * Strictly single-line, horizontal status pill that NEVER wraps vertically or letter-by-letter.
+ */
 @Composable
 fun VoicePill(
     text: String,
@@ -79,7 +89,9 @@ fun VoicePill(
         Text(
             text = text,
             style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-            color = color
+            color = color,
+            maxLines = 1,
+            softWrap = false
         )
     }
 }
@@ -92,14 +104,14 @@ fun VoiceGradientButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val shape = RoundedCornerShape(16.dp)
+    val shape = RoundedCornerShape(15.dp)
     Box(
         modifier = modifier
-            .height(52.dp)
+            .height(50.dp)
             .clip(shape)
-            .background(if (enabled) BrandGradient else androidx.compose.ui.graphics.SolidColor(NavyBorder))
+            .background(if (enabled) BrandGradient else SolidColor(NavyBorder))
             .clickable(enabled = enabled, onClick = onClick)
-            .padding(horizontal = 18.dp),
+            .padding(horizontal = 16.dp),
         contentAlignment = Alignment.Center
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
@@ -108,19 +120,24 @@ fun VoiceGradientButton(
                     imageVector = icon,
                     contentDescription = null,
                     tint = if (enabled) Color(0xFF04121F) else TextSecondary,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(19.dp)
                 )
-                Spacer(modifier = Modifier.width(8.dp))
+                Spacer(modifier = Modifier.width(6.dp))
             }
             Text(
                 text = text,
                 style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
-                color = if (enabled) Color(0xFF04121F) else TextSecondary
+                color = if (enabled) Color(0xFF04121F) else TextSecondary,
+                maxLines = 1,
+                softWrap = false
             )
         }
     }
 }
 
+/**
+ * Clean, self-contained model row: single-line title, short description, on-device size, and framed Delete button.
+ */
 @Composable
 fun ModelPackRow(
     pack: VoiceModelPack,
@@ -129,21 +146,39 @@ fun ModelPackRow(
     onPause: () -> Unit,
     onDelete: () -> Unit
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .background(NavyElevated)
+            .border(1.dp, NavyBorder, RoundedCornerShape(14.dp))
+            .padding(12.dp)
+    ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(pack.titleFa, style = MaterialTheme.typography.titleMedium)
-                Text(pack.subtitleFa, style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    text = pack.titleFa,
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = pack.subtitleFa,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = TextSecondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
-            Spacer(modifier = Modifier.width(8.dp))
+            Spacer(modifier = Modifier.width(10.dp))
             when (status) {
                 is PackStatus.Ready -> VoicePill("آماده", StatusSuccess)
                 is PackStatus.Downloading -> VoicePill(PersianFormat.percent(status.progress), BrandCyan)
-                PackStatus.Extracting -> VoicePill("استخراج...", BrandCyan)
+                PackStatus.Extracting -> VoicePill("استخراج", BrandCyan)
                 is PackStatus.Paused -> VoicePill("متوقف", StatusWarning)
                 is PackStatus.Error -> VoicePill("خطا", StatusError)
                 PackStatus.NotDownloaded -> VoicePill(PersianFormat.bytes(pack.expectedCompressedBytes), StatusWarning)
@@ -171,7 +206,7 @@ fun ModelPackRow(
                     )
                 }
                 OutlinedButton(onClick = onPause, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp)) {
-                    Text("توقف موقت (با قابلیت ادامه)")
+                    Text("توقف موقت (با قابلیت ادامه)", maxLines = 1, softWrap = false)
                 }
             }
             PackStatus.Extracting -> {
@@ -188,12 +223,12 @@ fun ModelPackRow(
                     color = StatusWarning,
                     trackColor = NavyBorder
                 )
-                VoiceGradientButton("ادامه دانلود از همان نقطه", onClick = onDownload, modifier = Modifier.fillMaxWidth())
+                VoiceGradientButton("ادامه دانلود", onClick = onDownload, modifier = Modifier.fillMaxWidth())
             }
             is PackStatus.Error -> {
                 Text(status.messageFa, style = MaterialTheme.typography.bodySmall, color = StatusError)
                 VoiceGradientButton(
-                    if (status.downloadedBytes > 0L) "ادامه دانلود از همان نقطه" else "تلاش دوباره",
+                    if (status.downloadedBytes > 0L) "ادامه دانلود" else "تلاش دوباره",
                     onClick = onDownload,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -207,9 +242,24 @@ fun ModelPackRow(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("حجم روی گوشی: ${PersianFormat.bytes(status.diskBytes)}", style = MaterialTheme.typography.labelSmall, color = TextSecondary)
-                    OutlinedButton(onClick = onDelete, shape = RoundedCornerShape(10.dp)) {
-                        Text("حذف مدل", color = StatusError)
+                    Text(
+                        text = "حجم روی گوشی: ${PersianFormat.bytes(status.diskBytes)}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = TextSecondary,
+                        maxLines = 1,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    OutlinedButton(
+                        onClick = onDelete,
+                        shape = RoundedCornerShape(10.dp),
+                        border = BorderStroke(1.dp, StatusError.copy(alpha = 0.55f)),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = StatusError),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                    ) {
+                        Icon(Icons.Outlined.DeleteOutline, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text("حذف", maxLines = 1, softWrap = false)
                     }
                 }
             }

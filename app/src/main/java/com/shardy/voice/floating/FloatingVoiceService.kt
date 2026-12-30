@@ -273,7 +273,10 @@ class FloatingVoiceService : Service() {
             y = (dm.heightPixels * 0.40f).roundToInt()
         }
 
-        val root = FrameLayout(this).apply { alpha = settings.iconOpacity }
+        val root = FrameLayout(this).apply {
+            alpha = settings.iconOpacity
+            setBackgroundColor(Color.TRANSPARENT)
+        }
 
         val ring = View(this).apply {
             background = GradientDrawable().apply {
@@ -285,27 +288,22 @@ class FloatingVoiceService : Service() {
         }
         root.addView(ring, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
 
-        val circle = FrameLayout(this).apply {
-            background = GradientDrawable(
-                GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.parseColor("#061532"), Color.parseColor("#112246"))
-            ).apply {
-                shape = GradientDrawable.OVAL
-                setStroke(dp(2), Color.parseColor("#22D3EE"))
-            }
-            elevation = dp(8).toFloat()
-            val pad = dp(5)
-            setPadding(pad, pad, pad, pad)
-        }
         val logo = ImageView(this).apply {
-            setImageResource(R.drawable.shardy_logo)
+            setImageResource(R.drawable.shardy_logo_circle)
             scaleType = ImageView.ScaleType.FIT_CENTER
+            setBackgroundColor(Color.TRANSPARENT)
+            outlineProvider = object : android.view.ViewOutlineProvider() {
+                override fun getOutline(view: View, outline: android.graphics.Outline) {
+                    outline.setOval(0, 0, view.width, view.height)
+                }
+            }
+            clipToOutline = true
+            elevation = dp(6).toFloat()
         }
-        circle.addView(logo, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
 
         val m = dp(3)
         root.addView(
-            circle,
+            logo,
             FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT).apply {
                 setMargins(m, m, m, m)
             }
@@ -744,12 +742,49 @@ class FloatingVoiceService : Service() {
             setTextSize(TypedValue.COMPLEX_UNIT_SP, settings.bubbleFontSizeSp)
             maxLines = 4
             vazirFont?.let { typeface = it }
-            setPadding(0, dp(6), 0, 0)
+            setPadding(0, dp(8), 0, dp(10))
         }
+
+        val actionsRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+        }
+        val stopCopyBtn = TextView(this).apply {
+            text = "قطع و کپی"
+            setTextColor(Color.parseColor("#04121F"))
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+            vazirFont?.let { typeface = Typeface.create(it, Typeface.BOLD) }
+            gravity = Gravity.CENTER
+            background = GradientDrawable(
+                GradientDrawable.Orientation.LEFT_RIGHT,
+                intArrayOf(Color.parseColor("#00E5C4"), Color.parseColor("#22D3EE"))
+            ).apply { cornerRadius = dp(12).toFloat() }
+            setPadding(dp(14), dp(8), dp(14), dp(8))
+            setOnClickListener { stopRecording(finalize = true) }
+        }
+        val cancelBtn = TextView(this).apply {
+            text = "لغو"
+            setTextColor(Color.parseColor("#F87171"))
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+            vazirFont?.let { typeface = it }
+            gravity = Gravity.CENTER
+            background = GradientDrawable().apply {
+                cornerRadius = dp(12).toFloat()
+                setColor(Color.parseColor("#22EF4444"))
+                setStroke(dp(1), Color.parseColor("#55EF4444"))
+            }
+            setPadding(dp(12), dp(8), dp(12), dp(8))
+            setOnClickListener { stopRecording(finalize = false) }
+        }
+        actionsRow.addView(stopCopyBtn, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = dp(8) })
+        actionsRow.addView(cancelBtn, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+
         box.addView(header)
         box.addView(body)
+        box.addView(actionsRow)
 
-        val w = (dm.widthPixels * 0.66f).roundToInt().coerceIn(dp(200), dp(300))
+        val w = (dm.widthPixels * 0.68f).roundToInt().coerceIn(dp(220), dp(310))
         val lp = WindowManager.LayoutParams(
             w, WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
@@ -758,7 +793,7 @@ class FloatingVoiceService : Service() {
         ).apply {
             gravity = Gravity.TOP or Gravity.START
             x = calcBubbleX(bp, w, dm.widthPixels)
-            y = bp.y.coerceIn(dp(36), dm.heightPixels - dp(180))
+            y = bp.y.coerceIn(dp(36), dm.heightPixels - dp(220))
         }
 
         liveBubble = box
@@ -779,7 +814,7 @@ class FloatingVoiceService : Service() {
         val bp = bubbleParams ?: return
         val dm = resources.displayMetrics
         lp.x = calcBubbleX(bp, lp.width, dm.widthPixels)
-        lp.y = bp.y.coerceIn(dp(36), dm.heightPixels - dp(180))
+        lp.y = bp.y.coerceIn(dp(36), dm.heightPixels - dp(220))
         runCatching { windowManager.updateViewLayout(box, lp) }
     }
 
@@ -835,15 +870,15 @@ class FloatingVoiceService : Service() {
             val pill = TextView(this).apply {
                 text = msg
                 setTextColor(Color.parseColor("#04121F"))
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
-                vazirFont?.let { typeface = it }
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f)
+                vazirFont?.let { typeface = Typeface.create(it, Typeface.BOLD) }
                 gravity = Gravity.CENTER
                 background = GradientDrawable(
                     GradientDrawable.Orientation.LEFT_RIGHT,
                     intArrayOf(Color.parseColor("#00E5C4"), Color.parseColor("#38BDF8"))
                 ).apply { cornerRadius = dp(24).toFloat() }
                 elevation = dp(10).toFloat()
-                setPadding(dp(20), dp(11), dp(20), dp(11))
+                setPadding(dp(20), dp(10), dp(20), dp(10))
                 layoutDirection = View.LAYOUT_DIRECTION_RTL
             }
             val lp = WindowManager.LayoutParams(
@@ -854,7 +889,7 @@ class FloatingVoiceService : Service() {
                 PixelFormat.TRANSLUCENT
             ).apply {
                 gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
-                y = dp(76)
+                y = dp(116)
             }
             toastPill = pill
             runCatching { windowManager.addView(pill, lp) }

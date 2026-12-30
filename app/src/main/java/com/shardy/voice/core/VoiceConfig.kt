@@ -3,7 +3,7 @@ package com.shardy.voice.core
 object VoiceConfig {
     const val APP_NAME_EN = "Shardy Voice"
     const val APP_NAME_FA = "صدای شاردی"
-    const val VERSION_NAME = "1.0.0"
+    const val VERSION_NAME = "1.1.0"
     const val LICENSE_NAME = "Apache License 2.0"
     const val GITHUB_URL = "https://github.com/aracraft7ebrahimian-hue/shardy-voice"
     const val MODEL_SOURCE_LABEL = "Hugging Face — TelegramMessenger/TinyASR (Apache 2.0)"

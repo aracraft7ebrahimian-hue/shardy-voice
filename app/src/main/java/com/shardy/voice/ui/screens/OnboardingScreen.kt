@@ -217,7 +217,7 @@ fun OnboardingScreen(
                                     .padding(12.dp)
                             ) {
                                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                    Text("منبع رسمی: ${VoiceConfig.MODEL_SOURCE_LABEL}", style = MaterialTheme.typography.labelSmall, color = BrandCyan)
+                                    Text("بسته مدل صدای فارسی شاردی و تشخیص گفتار شاردی", style = MaterialTheme.typography.labelSmall, color = BrandCyan)
                                     Text(
                                         "حجم کل مورد نیاز: حدود ${PersianFormat.bytes(VoiceConfig.ASR_FA_COMPRESSED_BYTES + VoiceConfig.VAD_COMPRESSED_BYTES)} (قابل ادامه در صورت قطع اینترنت)",
                                         style = MaterialTheme.typography.labelSmall,

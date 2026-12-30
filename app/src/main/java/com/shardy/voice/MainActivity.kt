@@ -31,6 +31,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import com.shardy.voice.core.VoiceSettings
 import com.shardy.voice.floating.FloatingVoiceService
 import com.shardy.voice.ui.screens.AboutScreen
@@ -101,7 +102,12 @@ class MainActivity : ComponentActivity() {
                 } else {
                     Scaffold(
                         containerColor = NavyBg,
-                        snackbarHost = { SnackbarHost(snackbar) },
+                        snackbarHost = {
+                            SnackbarHost(
+                                hostState = snackbar,
+                                modifier = Modifier.padding(bottom = 12.dp, start = 12.dp, end = 12.dp)
+                            )
+                        },
                         bottomBar = {
                             NavigationBar(containerColor = NavySurface) {
                                 val tabs = listOf(
@@ -115,7 +121,7 @@ class MainActivity : ComponentActivity() {
                                         selected = currentTab == route,
                                         onClick = { currentTab = route },
                                         icon = { Icon(icon, contentDescription = label) },
-                                        label = { Text(label) },
+                                        label = { Text(label, maxLines = 1, softWrap = false) },
                                         colors = NavigationBarItemDefaults.colors(
                                             selectedIconColor = BrandTurquoise,
                                             selectedTextColor = BrandTurquoise,

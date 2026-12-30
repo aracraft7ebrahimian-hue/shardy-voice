@@ -169,23 +169,24 @@ fun HomeScreen(
             }
         }
 
-        // Floating Icon Master Control Card
+        // Floating Icon Master Control Card (single-line pills + equal-sized buttons!)
         item {
-            VoiceCard(highlightBorder = true, padding = PaddingValues(18.dp)) {
+            VoiceCard(highlightBorder = true, padding = PaddingValues(16.dp)) {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Column {
-                            Text("آیکون شناور روی برنامه‌ها", style = MaterialTheme.typography.titleLarge)
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("آیکون شناور روی برنامه‌ها", style = MaterialTheme.typography.titleLarge, maxLines = 1)
                             Text(
-                                "زبان فعال: ${settings.language.labelFa} • در حالت عادی بدون مصرف باتری",
+                                "زبان فعال: ${settings.language.labelFa} • بدون مصرف باتری در حالت عادی",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = TextSecondary
+                                color = TextSecondary,
+                                maxLines = 1
                             )
                         }
+                        Spacer(modifier = Modifier.width(8.dp))
                         VoicePill(
                             text = when {
                                 isRunning && isHidden -> "موقت پنهان"
@@ -196,65 +197,73 @@ fun HomeScreen(
                         )
                     }
 
-                    VoiceGradientButton(
-                        text = if (isRunning) "خاموش کردن آیکون شناور" else "روشن کردن آیکون شناور",
-                        icon = Icons.Outlined.PowerSettingsNew,
-                        onClick = {
-                            if (isRunning) {
-                                FloatingVoiceService.stop(context)
-                                onShowMessage("آیکون شناور خاموش شد.")
-                            } else {
-                                if (!activeReady) {
-                                    onShowMessage("ابتدا مدل صدای ${settings.language.labelFa} را از کارت زیر دانلود کنید.")
-                                    return@VoiceGradientButton
-                                }
-                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-                                    ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-                                ) {
-                                    notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                                } else if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-                                    micLauncher.launch(Manifest.permission.RECORD_AUDIO)
-                                } else if (!Settings.canDrawOverlays(context)) {
-                                    showOverlayGuide = true
-                                } else {
-                                    FloatingVoiceService.start(context)
-                                    onShowMessage("آیکون شناور روشن شد! حالا در هر برنامه‌ای ضربه بزنید و صحبت کنید.")
-                                }
-                            }
-                        },
-                        modifier = Modifier.fillMaxWidth()
-                    )
-
                     if (isRunning && isHidden) {
-                        OutlinedButton(
-                            onClick = { FloatingVoiceService.showIcon(context) },
-                            shape = RoundedCornerShape(12.dp),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text("نمایش دوباره آیکون شناور")
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                            VoiceGradientButton(
+                                text = "نمایش دوباره آیکون",
+                                onClick = { FloatingVoiceService.showIcon(context) },
+                                modifier = Modifier.weight(1f)
+                            )
+                            OutlinedButton(
+                                onClick = {
+                                    FloatingVoiceService.stop(context)
+                                    onShowMessage("آیکون شناور خاموش شد.")
+                                },
+                                shape = RoundedCornerShape(15.dp),
+                                modifier = Modifier.weight(1f).height(50.dp)
+                            ) {
+                                Text("خاموش کردن آیکون", maxLines = 1, softWrap = false)
+                            }
                         }
+                    } else {
+                        VoiceGradientButton(
+                            text = if (isRunning) "خاموش کردن آیکون شناور" else "روشن کردن آیکون شناور",
+                            icon = Icons.Outlined.PowerSettingsNew,
+                            onClick = {
+                                if (isRunning) {
+                                    FloatingVoiceService.stop(context)
+                                    onShowMessage("آیکون شناور خاموش شد.")
+                                } else {
+                                    if (!activeReady) {
+                                        onShowMessage("ابتدا مدل صدای ${settings.language.labelFa} را از کارت زیر دانلود کنید.")
+                                        return@VoiceGradientButton
+                                    }
+                                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                                        ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+                                    ) {
+                                        notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                    } else if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                                        micLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                                    } else if (!Settings.canDrawOverlays(context)) {
+                                        showOverlayGuide = true
+                                    } else {
+                                        FloatingVoiceService.start(context)
+                                        onShowMessage("آیکون شناور روشن شد! حالا در هر برنامه‌ای ضربه بزنید و صحبت کنید.")
+                                    }
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        )
                     }
                 }
             }
         }
 
-        // Model Readiness & Resumable Download Card
+        // Model Readiness Card (ZERO third-party model/source names in UI!)
         item {
-            VoiceCard {
+            VoiceCard(padding = PaddingValues(16.dp)) {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("وضعیت مدل آفلاین", style = MaterialTheme.typography.titleMedium)
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("وضعیت مدل‌های آفلاین شاردی", style = MaterialTheme.typography.titleMedium, maxLines = 1)
+                            Text("دانلود یک‌باره، اجرای دائمی بدون اینترنت", style = MaterialTheme.typography.bodySmall, color = TextSecondary, maxLines = 1)
+                        }
+                        Spacer(modifier = Modifier.width(8.dp))
                         VoicePill(if (activeReady) "آماده آفلاین" else "نیاز به دانلود", if (activeReady) StatusSuccess else StatusWarning)
                     }
-                    Text(
-                        "منبع رسمی دانلود: ${VoiceConfig.MODEL_SOURCE_LABEL}",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = BrandCyan
-                    )
                     ModelPackRow(
                         pack = activeAsrPack,
                         status = statuses[activeAsrPack.id] ?: PackStatus.NotDownloaded,
